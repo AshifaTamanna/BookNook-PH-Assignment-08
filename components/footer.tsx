@@ -1,9 +1,16 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { BookOpen, Camera, Globe } from "lucide-react";
 
 export default function Footer() {
+  const pathname = usePathname();
+  const isAuthPage = pathname === "/login" || pathname === "/register";
+
   return (
     <footer className="border-t border-[#e1ddd5] bg-[#f7f4ee]">
-      <div className="mx-auto grid w-full max-w-[1440px] gap-7 px-4 py-8 sm:min-h-[210px] sm:grid-cols-3 sm:gap-8 sm:px-6 sm:pt-12 sm:pb-8">
+      {!isAuthPage && (
+        <div className="mx-auto grid w-full max-w-[1440px] gap-7 px-4 py-8 sm:min-h-[210px] sm:grid-cols-3 sm:gap-8 sm:px-6 sm:pt-12 sm:pb-8">
         <div>
           <div className="flex items-center gap-2 text-xl font-bold tracking-tight text-[#111c1a]">
             <BookOpen
@@ -61,9 +68,14 @@ export default function Footer() {
             </span>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
-      <div className="border-t border-[#e1ddd5] px-4 py-4 text-center text-sm text-[#59615d]">
+      <div
+        className={`px-4 py-4 text-center text-sm text-[#59615d] ${
+          isAuthPage ? "" : "border-t border-[#e1ddd5]"
+        }`}
+      >
         © 2026 BookNook. All rights reserved.
       </div>
     </footer>

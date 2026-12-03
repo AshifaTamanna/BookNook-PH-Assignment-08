@@ -108,13 +108,13 @@ async function BookDetails({
           </div>
         </div>
 
-        <button
-          type="button"
+        <Link
+          href="/login"
           className="mt-6 inline-flex h-11 items-center gap-2.5 rounded-md bg-[#064b3c] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#043b30]"
         >
           <BookOpen className="size-4" />
           Borrow This Book
-        </button>
+        </Link>
       </div>
     </article>
   );

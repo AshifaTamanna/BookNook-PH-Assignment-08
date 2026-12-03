@@ -4,9 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ChevronDown,
   Moon,
-  UserRound,
 } from "lucide-react";
 
 const links = [
@@ -19,6 +17,8 @@ const links = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const isAuthPage = pathname === "/login" || pathname === "/register";
+  const visibleLinks = isAuthPage ? links.slice(0, 2) : links;
 
   return (
     <header className="z-10 border-b border-[#e7e4dc] bg-white">
@@ -39,7 +39,7 @@ export default function Navbar() {
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-5 sm:flex">
-          {links.map(({ label, href }) => {
+          {visibleLinks.map(({ label, href }) => {
             const active = pathname === href;
 
             return (
@@ -67,16 +67,20 @@ export default function Navbar() {
           >
             <Moon className="size-3.5" />
           </button>
-          <button
-            type="button"
-            className="flex h-8 items-center gap-1.5 rounded-full border border-[#d9d8d1] bg-[#faf9f6] px-1.5 text-[10px] font-medium text-[#27312e] transition-colors hover:bg-[#f1efe9]"
+          <Link
+            href="/login"
+            aria-current={pathname === "/login" ? "page" : undefined}
+            className="inline-flex h-8 items-center rounded-md border border-[#d9d8d1] bg-white px-3 text-[10px] font-medium text-[#27312e] transition-colors hover:bg-[#f5f4f0]"
           >
-            <span className="flex size-5 items-center justify-center rounded-full bg-[#e6d9c5] text-[#72553a]">
-              <UserRound className="size-3.5" />
-            </span>
-            <span className="hidden sm:inline">Maya Lin</span>
-            <ChevronDown className="size-3" />
-          </button>
+            Login
+          </Link>
+          <Link
+            href="/register"
+            aria-current={pathname === "/register" ? "page" : undefined}
+            className="inline-flex h-8 items-center rounded-md bg-[#064b3c] px-3 text-[10px] font-semibold text-white transition-colors hover:bg-[#043b30]"
+          >
+            Register
+          </Link>
         </div>
       </div>
     </header>
