@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useAuth } from "@/components/auth-provider";
 import type { Book } from "@/lib/books";
 
 type BookCardProps = {
@@ -13,6 +16,8 @@ export default function BookCard({
   imageClassName,
   roomy = false,
 }: BookCardProps) {
+  const { user } = useAuth();
+
   return (
     <article className="overflow-hidden rounded-md border border-[#d9d8d1] bg-white">
       <div className={`relative ${imageClassName} bg-[#f5f3ed]`}>
@@ -44,7 +49,7 @@ export default function BookCard({
         <p className="mt-1 text-[10px] text-[#59615d]">by {book.author}</p>
         <div className="mt-2.5 border-t border-[#e7e4dc] pt-2">
           <Link
-            href="/login"
+            href={user ? `/books/${book.slug}` : "/login"}
             className="flex h-8 items-center justify-center rounded-md bg-[#064b3c] text-[10px] font-semibold text-white transition-colors hover:bg-[#043b30]"
           >
             View Details

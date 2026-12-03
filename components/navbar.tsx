@@ -2,10 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
+  ChevronDown,
+  LogOut,
   Moon,
+  UserRound,
 } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
 
 const links = [
   { label: "Home", href: "/" },
@@ -17,8 +22,16 @@ const links = [
 
 export default function Navbar() {
   const pathname = usePathname();
-  const isAuthPage = pathname === "/login" || pathname === "/register";
-  const visibleLinks = isAuthPage ? links.slice(0, 2) : links;
+  const router = useRouter();
+  const { user, signOut } = useAuth();
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const visibleLinks = user ? links : links.slice(0, 2);
+
+  function handleSignOut() {
+    signOut();
+    setProfileMenuOpen(false);
+    router.push("/");
+  }
 
   return (
     <header className="z-10 border-b border-[#e7e4dc] bg-white">
@@ -67,20 +80,73 @@ export default function Navbar() {
           >
             <Moon className="size-3.5" />
           </button>
-          <Link
-            href="/login"
-            aria-current={pathname === "/login" ? "page" : undefined}
-            className="inline-flex h-8 items-center rounded-md border border-[#d9d8d1] bg-white px-3 text-[10px] font-medium text-[#27312e] transition-colors hover:bg-[#f5f4f0]"
-          >
-            Login
-          </Link>
-          <Link
-            href="/register"
-            aria-current={pathname === "/register" ? "page" : undefined}
-            className="inline-flex h-8 items-center rounded-md bg-[#064b3c] px-3 text-[10px] font-semibold text-white transition-colors hover:bg-[#043b30]"
-          >
-            Register
-          </Link>
+          {user ? (
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setProfileMenuOpen((open) => !open)}
+                className="flex h-9 items-center gap-2 rounded-full border border-[#d9d8d1] bg-[#faf9f6] px-2 text-[10px] font-medium text-[#27312e] transition-colors hover:bg-[#f1efe9]"
+              >
+                <span className="flex size-6 items-center justify-center rounded-full bg-[#e6d9c5] text-[#72553a]">
+                  <UserRound className="size-4" />
+                </span>
+                <span className="max-w-24 truncate">{user.name}</span>
+                <ChevronDown className="size-3" />
+              </button>
+              {profileMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute top-full right-0 z-50 mt-2 w-56 overflow-hidden rounded-lg border border-[#d9d8d1] bg-white shadow-lg"
+                >
+                  <div className="border-b border-[#e7e4dc] px-4 py-3">
+                    <p className="text-sm font-semibold text-[#27312e]">
+                      {user.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-[#59615d]">
+                      {user.email}
+                    </p>
+                  </div>
+                  <Link
+                    href="/profile"
+                    role="menuitem"
+                    onClick={() => setProfileMenuOpen(false)}
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#27312e] transition-colors hover:bg-[#f7f5f0]"
+                  >
+                    <UserRound className="size-4" />
+                    My Profile
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleSignOut}
+                    className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-[#c62828] transition-colors hover:bg-[#fdf3f2]"
+                  >
+                    <LogOut className="size-4" />
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                aria-current={pathname === "/login" ? "page" : undefined}
+                className="inline-flex h-8 items-center rounded-md border border-[#d9d8d1] bg-white px-3 text-[10px] font-medium text-[#27312e] transition-colors hover:bg-[#f5f4f0]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                aria-current={pathname === "/register" ? "page" : undefined}
+                className="inline-flex h-8 items-center rounded-md bg-[#064b3c] px-3 text-[10px] font-semibold text-white transition-colors hover:bg-[#043b30]"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

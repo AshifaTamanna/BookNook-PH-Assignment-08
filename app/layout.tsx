@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Google_Sans } from "next/font/google";
+import { AuthProvider } from "@/components/auth-provider";
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import "./globals.css";
@@ -24,11 +25,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${googleSans.className} h-full antialiased`}
     >
       <body className="flex min-h-screen flex-col">
-        <Navbar />
-        <main className="w-full flex-1 bg-[#faf8f3] px-1.5 py-5 sm:px-4">
-          {children}
-        </main>
-        <Footer />
+        <AuthProvider>
+          <Navbar />
+          <main className="w-full flex-1 bg-[#faf8f3] px-1.5 py-5 sm:px-4">
+            {children}
+          </main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

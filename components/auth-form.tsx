@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Eye,
@@ -11,6 +12,7 @@ import {
   Mail,
   UserRound,
 } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -18,15 +20,29 @@ type AuthFormProps = {
 
 export default function AuthForm({ mode }: AuthFormProps) {
   const isRegister = mode === "register";
+  const router = useRouter();
+  const { signIn } = useAuth();
   const fieldHeight = isRegister ? "h-9" : "h-10";
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage(
-      "Authentication is not connected yet. Your details were not submitted.",
-    );
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get("email");
+    const name = isRegister ? formData.get("name") : "Maya Lin";
+
+    if (
+      typeof email !== "string" ||
+      typeof name !== "string" ||
+      email.trim() === "" ||
+      name.trim() === ""
+    ) {
+      throw new Error("A valid name and email are required to sign in.");
+    }
+
+    signIn({ name: name.trim(), email: email.trim() });
+    router.push("/");
   }
 
   return (
