@@ -3,13 +3,24 @@
 import { useEffect, useState } from "react";
 import BookCard from "@/components/book-card";
 import LoadingState from "@/components/loading-state";
-import { getBooks, type Book } from "@/lib/books";
+import {
+  bookCategories,
+  getBooks,
+  type Book,
+  type BookCategory,
+} from "@/lib/books";
 import { notify } from "@/lib/notifications";
 
-const categories = ["All", "Fiction", "Science", "History", "Kids", "Others"];
+const categories: Array<"All" | BookCategory> = ["All", ...bookCategories];
 
-export default function BookCatalog() {
-  const [activeCategory, setActiveCategory] = useState("All");
+type BookCatalogProps = {
+  initialCategory: "All" | BookCategory;
+};
+
+export default function BookCatalog({
+  initialCategory,
+}: BookCatalogProps) {
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -60,10 +71,11 @@ export default function BookCatalog() {
             return (
               <button
                 key={category}
+                id={`category-${category.toLowerCase()}`}
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveCategory(category)}
-                className={`rounded-full border px-3 py-1 text-[10px] font-medium transition-colors ${
+                className={`scroll-mt-24 rounded-full border px-3 py-1 text-[10px] font-medium transition-colors ${
                   active
                     ? "border-[#064b3c] bg-[#064b3c] text-white"
                     : "border-[#d9d8d1] bg-white text-[#39423e] hover:border-[#9baea6]"
