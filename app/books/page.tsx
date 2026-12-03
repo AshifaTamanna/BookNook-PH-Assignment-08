@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BookCatalog from "@/components/book-catalog";
 
 export const metadata: Metadata = {
-  title: "All Books | BookNook",
+  title: "BookNook | All Books",
   description: "Browse books shared by readers in your community.",
 };
 

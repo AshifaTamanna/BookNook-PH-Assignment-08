@@ -4,7 +4,7 @@ import { Bookmark, BookOpen, UsersRound } from "lucide-react";
 import AuthForm from "@/components/auth-form";
 
 export const metadata: Metadata = {
-  title: "Register | BookNook",
+  title: "BookNook | Register",
   description: "Create a BookNook account to borrow and share books.",
 };
 

@@ -10,6 +10,7 @@ import {
   CarouselItem,
   type CarouselApi,
 } from "@/components/ui/carousel";
+import { requestAddBookFormReset } from "@/lib/add-book-form-events";
 
 const slides = [
   {
@@ -19,7 +20,7 @@ const slides = [
       "Discover curated fiction, science, and history shared by readers in your community. Pick up your next read for 14 days with zero late fees.",
     image: "/assets/banner.png",
     alt: "A reader enjoying a book in a warm community library nook",
-    secondaryAction: { href: "/books/new", label: "Share a Book" },
+    secondaryAction: { href: "/add-book", label: "Share a Book" },
   },
   {
     badge: "Effortless Returns",
@@ -76,7 +77,7 @@ export default function Banner() {
                   sizes="100vw"
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#faf8f3] via-[#faf8f3]/95 to-transparent md:via-[#faf8f3]/90" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#faf8f3] via-[#faf8f3]/95 to-transparent dark:from-[#111a16] dark:via-[#111a16]/95 md:via-[#faf8f3]/90 md:dark:via-[#111a16]/90" />
                 <div className="relative z-10 max-w-[560px]">
                   <SlideCopy slide={slide} headingLevel={index === 0 ? "h1" : "h2"} />
                 </div>
@@ -157,6 +158,11 @@ function SlideCopy({
         {"secondaryAction" in slide && (
           <Link
             href={slide.secondaryAction.href}
+            onClick={() => {
+              if (slide.secondaryAction.href === "/add-book") {
+                requestAddBookFormReset();
+              }
+            }}
             className="inline-flex h-8 items-center rounded-md border border-[#d5d9d4] bg-white px-3.5 text-[10px] font-medium text-[#29302d] transition-colors hover:bg-[#f6f7f4]"
           >
             {slide.secondaryAction.label}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ProfileContent from "@/components/profile-content";
 
 export const metadata: Metadata = {
-  title: "My Profile | BookNook",
+  title: "BookNook | My Profile",
   description: "View your BookNook account profile.",
 };
 

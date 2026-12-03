@@ -3,19 +3,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ChevronDown,
   LogOut,
   Moon,
+  Sun,
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { requestAddBookFormReset } from "@/lib/add-book-form-events";
 
 const links = [
   { label: "Home", href: "/" },
   { label: "All Books", href: "/books" },
-  { label: "Add Book", href: "/books/new" },
+  { label: "Add Book", href: "/add-book" },
   { label: "My Books", href: "/my-books" },
   { label: "My Borrows", href: "/my-borrows" },
 ];
@@ -27,6 +29,21 @@ export default function Navbar() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [authError, setAuthError] = useState("");
   const visibleLinks = user ? links : links.slice(0, 2);
+
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem("booknook-theme");
+    document.documentElement.classList.toggle("dark", savedTheme === "dark");
+  }, []);
+
+  function toggleTheme() {
+    const enableDarkMode =
+      !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", enableDarkMode);
+    window.localStorage.setItem(
+      "booknook-theme",
+      enableDarkMode ? "dark" : "light",
+    );
+  }
 
   async function handleSignOut() {
     setAuthError("");
@@ -56,7 +73,7 @@ export default function Navbar() {
             width={2172}
             height={724}
             priority
-            className="h-10 w-[116px] object-contain"
+            className="h-10 w-[116px] object-contain dark:brightness-0 dark:invert"
           />
         </Link>
 
@@ -68,6 +85,9 @@ export default function Navbar() {
               <Link
                 key={label}
                 href={href}
+                onClick={() => {
+                  if (href === "/add-book") requestAddBookFormReset();
+                }}
                 aria-current={active ? "page" : undefined}
                 className={`border-b pb-1 text-[11px] font-medium transition-colors ${
                   active
@@ -84,10 +104,13 @@ export default function Navbar() {
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            aria-label="Toggle dark mode"
+            aria-label="Toggle night mode"
+            title="Toggle night mode"
+            onClick={toggleTheme}
             className="flex size-8 items-center justify-center rounded-md border border-[#d9d8d1] text-[#27312e] transition-colors hover:bg-[#f5f4f0]"
           >
-            <Moon className="size-3.5" />
+            <Moon className="size-3.5 dark:hidden" />
+            <Sun className="hidden size-3.5 dark:block" />
           </button>
           {isPending ? (
             <span
@@ -103,8 +126,18 @@ export default function Navbar() {
                 onClick={() => setProfileMenuOpen((open) => !open)}
                 className="flex h-9 items-center gap-2 rounded-full border border-[#d9d8d1] bg-[#faf9f6] px-2 text-[10px] font-medium text-[#27312e] transition-colors hover:bg-[#f1efe9]"
               >
-                <span className="flex size-6 items-center justify-center rounded-full bg-[#e6d9c5] text-[#72553a]">
-                  <UserRound className="size-4" />
+                <span className="relative flex size-6 items-center justify-center overflow-hidden rounded-full bg-[#e6d9c5] text-[#72553a]">
+                  {user.image ? (
+                    <Image
+                      src={user.image}
+                      alt=""
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  ) : (
+                    <UserRound className="size-4" />
+                  )}
                 </span>
                 <span className="max-w-24 truncate">{user.name}</span>
                 <ChevronDown className="size-3" />

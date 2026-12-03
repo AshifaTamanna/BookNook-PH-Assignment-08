@@ -1,13 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BookCard from "@/components/book-card";
-import { books } from "@/lib/books";
+import LoadingState from "@/components/loading-state";
+import { getBooks, type Book } from "@/lib/books";
+import { notify } from "@/lib/notifications";
 
-const categories = ["All", "Fiction", "Science", "History", "Kids", "Other"];
+const categories = ["All", "Fiction", "Science", "History", "Kids", "Others"];
 
 export default function BookCatalog() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [books, setBooks] = useState<Book[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getBooks()
+      .then((loadedBooks) => {
+        if (active) setBooks(loadedBooks);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        const message =
+          error instanceof Error ? error.message : "Could not load books.";
+        setLoadError(message);
+        notify(message, "error");
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const filteredBooks =
     activeCategory === "All"
       ? books
@@ -48,16 +76,28 @@ export default function BookCatalog() {
         </nav>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-        {filteredBooks.map((book) => (
-          <BookCard
-            key={book.title}
-            book={book}
-            imageClassName="h-72 sm:h-80"
-            roomy
-          />
-        ))}
-      </div>
+      {isLoading ? (
+        <LoadingState label="Loading books..." />
+      ) : loadError ? (
+        <p role="alert" className="rounded-lg bg-white p-6 text-sm text-red-700">
+          {loadError}
+        </p>
+      ) : filteredBooks.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-[#d9d8d1] bg-white p-8 text-center text-sm text-[#59615d]">
+          No books found in this category yet.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {filteredBooks.map((book) => (
+            <BookCard
+              key={book._id}
+              book={book}
+              imageClassName="h-72 sm:h-80"
+              roomy
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

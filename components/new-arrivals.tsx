@@ -1,9 +1,40 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import BookCard from "@/components/book-card";
-import { books } from "@/lib/books";
+import LoadingState from "@/components/loading-state";
+import { getBooks, type Book } from "@/lib/books";
+import { notify } from "@/lib/notifications";
 
 export default function NewArrivals() {
+  const [books, setBooks] = useState<Book[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    getBooks()
+      .then((loadedBooks) => {
+        if (active) setBooks(loadedBooks.slice(0, 6));
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          notify(
+            error instanceof Error ? error.message : "Could not load new books.",
+            "error",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section
       aria-labelledby="new-arrivals-heading"
@@ -30,16 +61,24 @@ export default function NewArrivals() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        {books.slice(0, 6).map((book) => (
-          <BookCard
-            key={book.title}
-            book={book}
-            imageClassName="h-72 sm:h-80"
-            roomy
-          />
-        ))}
-      </div>
+      {isLoading ? (
+        <LoadingState label="Loading new arrivals..." />
+      ) : books.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-[#d9d8d1] bg-white p-6 text-center text-sm text-[#59615d]">
+          No books have been added yet. Be the first to share one.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          {books.map((book) => (
+            <BookCard
+              key={book._id}
+              book={book}
+              imageClassName="h-72 sm:h-80"
+              roomy
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

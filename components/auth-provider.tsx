@@ -12,6 +12,8 @@ export type BookNookUser = {
   name: string;
   email: string;
   image?: string | null;
+  phoneNumber?: string | null;
+  address?: string | null;
 };
 
 type AuthContextValue = {

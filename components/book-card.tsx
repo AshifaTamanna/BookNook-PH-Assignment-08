@@ -35,9 +35,7 @@ export default function BookCard({
           <span className="rounded-full bg-[#ffe0d6] px-2 py-0.5 text-[9px] font-medium text-[#5b2b1f]">
             {book.category}
           </span>
-          <span className="text-[10px] text-[#59615d]">
-            {book.copies} {book.copies === 1 ? "copy" : "copies"}
-          </span>
+          <span className="text-[10px] text-[#59615d]">Shared by a reader</span>
         </div>
         <h2
           className={`${
@@ -49,7 +47,7 @@ export default function BookCard({
         <p className="mt-1 text-[10px] text-[#59615d]">by {book.author}</p>
         <div className="mt-2.5 border-t border-[#e7e4dc] pt-2">
           <Link
-            href={user ? `/books/${book.slug}` : "/login"}
+            href={user ? `/books/${book._id}` : "/login"}
             className="flex h-8 items-center justify-center rounded-md bg-[#064b3c] text-[10px] font-semibold text-white transition-colors hover:bg-[#043b30]"
           >
             View Details

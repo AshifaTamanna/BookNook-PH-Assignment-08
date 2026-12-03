@@ -1,61 +1,132 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import { useRouter } from "next/navigation";
 import { CloudUpload, Plus } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  addBookFormResetEvent,
+} from "@/lib/add-book-form-events";
+import {
+  bookCategories,
+  createBook,
+  encodeImageFile,
+  isBookCategory,
+} from "@/lib/books";
+import { notify } from "@/lib/notifications";
 
-const categories = ["Fiction", "Science", "History", "Kids", "Other"];
 const maxCoverSize = 5 * 1024 * 1024;
+const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
 
 export default function AddBookForm() {
-  const [coverFileName, setCoverFileName] = useState("");
+  const router = useRouter();
+  const { user } = useAuth();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverError, setCoverError] = useState("");
-  const [formMessage, setFormMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    function resetForm() {
+      formRef.current?.reset();
+      setCoverFile(null);
+      setCoverError("");
+    }
+
+    window.addEventListener(addBookFormResetEvent, resetForm);
+    return () => {
+      window.removeEventListener(addBookFormResetEvent, resetForm);
+    };
+  }, []);
 
   function handleCoverChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
+    const file = event.currentTarget.files?.[0] ?? null;
     setCoverError("");
-    setFormMessage("");
+    setCoverFile(file);
 
-    if (!file) {
-      setCoverFileName("");
-      return;
-    }
-
-    if (!["image/png", "image/jpeg"].includes(file.type)) {
-      setCoverError("Choose a PNG or JPG image.");
-      setCoverFileName("");
+    if (file && !allowedTypes.includes(file.type)) {
+      setCoverError("Choose a PNG, JPG, or WebP image.");
+      notify("Choose a PNG, JPG, or WebP image.", "error");
+      setCoverFile(null);
       event.currentTarget.value = "";
-      return;
-    }
-
-    if (file.size > maxCoverSize) {
+    } else if (file && file.size > maxCoverSize) {
       setCoverError("The cover image must be 5 MB or smaller.");
-      setCoverFileName("");
+      notify("The cover image must be 5 MB or smaller.", "error");
+      setCoverFile(null);
       event.currentTarget.value = "";
-      return;
     }
-
-    setCoverFileName(file.name);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFormMessage(
-      "Book submissions are not connected to a library service yet, so this book was not saved.",
-    );
+    const form = event.currentTarget;
+    if (!user || !coverFile) {
+      setCoverError("Choose a cover image before submitting.");
+      notify("Choose a cover image before submitting.", "error");
+      return;
+    }
+
+    const formData = new FormData(form);
+    const title = formData.get("title");
+    const author = formData.get("author");
+    const category = formData.get("category");
+    const description = formData.get("description");
+
+    if (
+      typeof title !== "string" ||
+      typeof author !== "string" ||
+      typeof category !== "string" ||
+      typeof description !== "string" ||
+      !isBookCategory(category)
+    ) {
+      notify("Complete all book details correctly.", "error");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const imageData = await encodeImageFile(coverFile);
+      await createBook({
+        title: title.trim(),
+        author: author.trim(),
+        category,
+        description: description.trim(),
+        imageData,
+        imageType: coverFile.type,
+      });
+      form.reset();
+      setCoverFile(null);
+      setCoverError("");
+      notify("Book added successfully.", "success");
+      router.push("/my-books");
+      router.refresh();
+    } catch (error) {
+      notify(
+        error instanceof Error ? error.message : "Could not add this book.",
+        "error",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
+      id="add-book-form"
       className="rounded-lg border border-[#d9d8d1] bg-white p-6 sm:px-7 sm:pb-10 sm:pt-7"
     >
       <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2">
         <div>
-          <label
-            htmlFor="book-title"
-            className="mb-1 block text-[10px] font-medium text-[#27312e]"
-          >
+          <label htmlFor="book-title" className="mb-1 block text-xs font-medium">
             Book Title
           </label>
           <input
@@ -63,16 +134,12 @@ export default function AddBookForm() {
             name="title"
             type="text"
             required
-            placeholder="e.g., The Overstory"
-            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-white px-2.5 text-[10px] text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20"
+            maxLength={160}
+            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-white px-2.5 text-xs outline-none focus:border-[#064b3c]"
           />
         </div>
-
         <div>
-          <label
-            htmlFor="book-author"
-            className="mb-1 block text-[10px] font-medium text-[#27312e]"
-          >
+          <label htmlFor="book-author" className="mb-1 block text-xs font-medium">
             Author Name
           </label>
           <input
@@ -80,91 +147,67 @@ export default function AddBookForm() {
             name="author"
             type="text"
             required
-            placeholder="e.g., Richard Powers"
-            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-white px-2.5 text-[10px] text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20"
+            maxLength={120}
+            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-white px-2.5 text-xs outline-none focus:border-[#064b3c]"
           />
         </div>
-
-        <div>
-          <label
-            htmlFor="book-category"
-            className="mb-1 block text-[10px] font-medium text-[#27312e]"
-          >
+        <div className="sm:col-span-2">
+          <label htmlFor="book-category" className="mb-1 block text-xs font-medium">
             Category
           </label>
           <select
             id="book-category"
             name="category"
-            defaultValue="Fiction"
-            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-white px-2.5 text-[10px] text-[#27312e] outline-none focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20"
+            defaultValue=""
+            required
+            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-white px-2.5 text-xs outline-none focus:border-[#064b3c]"
           >
-            {categories.map((category) => (
+            <option value="" disabled>
+              Select a category
+            </option>
+            {bookCategories.map((category) => (
               <option key={category} value={category}>
                 {category}
               </option>
             ))}
           </select>
         </div>
-
-        <div>
-          <label
-            htmlFor="book-copies"
-            className="mb-1 block text-[10px] font-medium text-[#27312e]"
-          >
-            Total Copies
-          </label>
-          <input
-            id="book-copies"
-            name="copies"
-            type="number"
-            min="1"
-            defaultValue="2"
-            required
-            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-white px-2.5 text-[10px] text-[#27312e] outline-none focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20"
-          />
-        </div>
-
         <div className="sm:col-span-2">
           <label
             htmlFor="book-cover"
-            className="mb-1 block text-[10px] font-medium text-[#27312e]"
+            className="mb-1 block text-xs font-medium"
           >
-            Book Cover Image
+            Book Image
           </label>
           <label
             htmlFor="book-cover"
-            className="flex min-h-[104px] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-[#c9c7bf] bg-[#f7f5f0] px-3 py-3 text-center transition-colors hover:border-[#9baea6] focus-within:ring-2 focus-within:ring-[#064b3c]/20"
+            className="flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-[#c9c7bf] bg-[#f7f5f0] px-3 py-3 text-center hover:border-[#9baea6]"
           >
             <input
               id="book-cover"
               name="cover"
               type="file"
-              accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+              accept="image/png,image/jpeg,image/webp"
               required
-              aria-describedby={coverError ? "cover-error" : "cover-help"}
-              aria-invalid={Boolean(coverError)}
               onChange={handleCoverChange}
               className="sr-only"
             />
             <CloudUpload className="mb-1 size-4 text-[#064b3c]" />
-            <span className="text-[10px] font-medium text-[#27312e]">
-              {coverFileName || "Upload cover image"}
+            <span className="text-xs font-medium">
+              {coverFile?.name ?? "Upload a PNG, JPG, or WebP cover"}
             </span>
-            <span id="cover-help" className="mt-0.5 text-[9px] text-[#59615d]">
-              PNG or JPG up to 5MB
-            </span>
+            <span className="mt-1 text-[10px] text-[#59615d]">Up to 5 MB</span>
           </label>
           {coverError && (
-            <p id="cover-error" className="mt-1 text-[10px] text-red-700">
+            <p role="alert" className="mt-1 text-xs text-red-700">
               {coverError}
             </p>
           )}
         </div>
-
         <div className="sm:col-span-2">
           <label
             htmlFor="book-description"
-            className="mb-1 block text-[10px] font-medium text-[#27312e]"
+            className="mb-1 block text-xs font-medium"
           >
             Short Description
           </label>
@@ -172,62 +215,54 @@ export default function AddBookForm() {
             id="book-description"
             name="description"
             required
-            rows={2}
-            placeholder="Write a brief summary for fellow readers..."
-            className="h-[82px] w-full resize-y rounded-md border border-[#d9d8d1] bg-white px-2.5 py-2 text-[10px] text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20"
+            maxLength={2000}
+            rows={4}
+            className="w-full resize-y rounded-md border border-[#d9d8d1] bg-white px-2.5 py-2 text-xs outline-none focus:border-[#064b3c]"
           />
         </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-1 gap-x-3 gap-y-3 border-t border-[#e7e4dc] pt-3 sm:grid-cols-2">
         <div>
           <label
             htmlFor="added-by-name"
-            className="mb-1 block text-[10px] font-medium text-[#27312e]"
+            className="mb-1 block text-xs font-medium"
           >
-            Added By (Name)
+            User Name
           </label>
           <input
             id="added-by-name"
-            name="addedByName"
-            type="text"
-            value="Maya Lin"
+            value={user?.name ?? ""}
             readOnly
-            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-[#f7f5f0] px-2.5 text-[10px] text-[#59615d]"
+            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-[#f7f5f0] px-2.5 text-xs text-[#59615d]"
           />
         </div>
-
         <div>
           <label
             htmlFor="added-by-email"
-            className="mb-1 block text-[10px] font-medium text-[#27312e]"
+            className="mb-1 block text-xs font-medium"
           >
-            Added By (Email)
+            User Email
           </label>
           <input
             id="added-by-email"
-            name="addedByEmail"
-            type="email"
-            value="maya.lin@booknook.org"
+            value={user?.email ?? ""}
             readOnly
-            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-[#f7f5f0] px-2.5 text-[10px] text-[#59615d]"
+            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-[#f7f5f0] px-2.5 text-xs text-[#59615d]"
           />
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col items-end gap-2">
+      <div className="mt-5 flex justify-end border-t border-[#e7e4dc] pt-4">
         <button
           type="submit"
-          className="inline-flex h-10 items-center gap-2 rounded-md bg-[#064b3c] px-5 text-[10px] font-semibold text-white transition-colors hover:bg-[#043b30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064b3c]"
+          disabled={isSubmitting}
+          className="inline-flex h-10 items-center gap-2 rounded-md bg-[#064b3c] px-5 text-xs font-semibold text-white hover:bg-[#043b30] disabled:opacity-60"
         >
-          <Plus className="size-3.5" />
-          Add Book
+          {isSubmitting ? (
+            <Spinner />
+          ) : (
+            <Plus className="size-4" />
+          )}
+          {isSubmitting ? "Saving book..." : "Add Book"}
         </button>
-        {formMessage && (
-          <p role="status" className="text-right text-[10px] text-[#8b4b17]">
-            {formMessage}
-          </p>
-        )}
       </div>
     </form>
   );

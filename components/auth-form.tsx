@@ -12,7 +12,9 @@ import {
   Mail,
   UserRound,
 } from "lucide-react";
+import { FcGoogle } from "react-icons/fc";
 import { authClient } from "@/lib/auth-client";
+import { getAuthValidationMessage } from "@/lib/auth-validation";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -34,15 +36,21 @@ export default function AuthForm({ mode }: AuthFormProps) {
     const password = formData.get("password");
     const photoUrl = formData.get("photoUrl");
     const trimmedName = typeof name === "string" ? name.trim() : "";
+    const trimmedEmail = typeof email === "string" ? email.trim() : "";
+    const passwordValue = typeof password === "string" ? password : "";
+    const photoUrlValue =
+      typeof photoUrl === "string" && photoUrl.trim()
+        ? photoUrl.trim()
+        : undefined;
+    const validationMessage = getAuthValidationMessage(mode, {
+      name: trimmedName,
+      email: trimmedEmail,
+      password: passwordValue,
+      photoUrl: photoUrlValue,
+    });
 
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      email.trim() === "" ||
-      password === "" ||
-      (isRegister && trimmedName === "")
-    ) {
-      setMessage("Enter a valid email and password.");
+    if (validationMessage) {
+      setMessage(validationMessage);
       return;
     }
 
@@ -53,16 +61,13 @@ export default function AuthForm({ mode }: AuthFormProps) {
       const result = isRegister
         ? await authClient.signUp.email({
             name: trimmedName,
-            email: email.trim(),
-            password,
-            image:
-              typeof photoUrl === "string" && photoUrl.trim()
-                ? photoUrl.trim()
-                : undefined,
+            email: trimmedEmail,
+            password: passwordValue,
+            image: photoUrlValue,
           })
         : await authClient.signIn.email({
-            email: email.trim(),
-            password,
+            email: trimmedEmail,
+            password: passwordValue,
           });
 
       if (result.error) {
@@ -79,6 +84,30 @@ export default function AuthForm({ mode }: AuthFormProps) {
         error instanceof Error
           ? error.message
           : "Authentication failed. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    setMessage("");
+    setIsSubmitting(true);
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+
+      if (error) {
+        setMessage(error.message ?? "Google sign-in failed. Please try again.");
+      }
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Google sign-in failed. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -113,6 +142,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
       <form
         onSubmit={handleSubmit}
+        noValidate
         className={isRegister ? "space-y-2.5" : "space-y-3"}
       >
         {isRegister && (
@@ -133,7 +163,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 name="name"
                 type="text"
                 autoComplete="name"
-                required
+                aria-required="true"
                 placeholder="Enter your full name"
                 className={`${fieldHeight} w-full rounded-md border border-[#d9d8d1] bg-white pl-10 pr-3 text-xs text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20`}
               />
@@ -158,9 +188,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
             <input
               id="auth-email"
               name="email"
-              type="email"
+              type="text"
+              inputMode="email"
               autoComplete="email"
-              required
+              aria-required="true"
               placeholder={
                 isRegister ? "Enter your email address" : "you@example.com"
               }
@@ -185,7 +216,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               <input
                 id="auth-photo-url"
                 name="photoUrl"
-                type="url"
+                type="text"
                 autoComplete="url"
                 placeholder="Paste an image URL (e.g. https://example.com/avatar.jpg)"
                 className={`${fieldHeight} w-full rounded-md border border-[#d9d8d1] bg-white pl-10 pr-3 text-xs text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20`}
@@ -226,8 +257,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               name="password"
               type={showPassword ? "text" : "password"}
               autoComplete={isRegister ? "new-password" : "current-password"}
-              minLength={isRegister ? 8 : undefined}
-              required
+              aria-required="true"
               placeholder={
                 isRegister ? "Create a strong password" : "Enter your password"
               }
@@ -282,17 +312,14 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
       <button
         type="button"
-        onClick={() =>
-          setMessage("Google sign-in is not configured yet.")
-        }
+        onClick={handleGoogleSignIn}
+        disabled={isSubmitting}
         className={`flex w-full items-center justify-center gap-2 rounded-md border border-[#d9d8d1] bg-white text-xs font-medium text-[#27312e] transition-colors hover:bg-[#f5f4f0] ${
           isRegister ? "h-9" : "h-10"
         }`}
       >
-        <span aria-hidden="true" className="text-sm font-semibold">
-          G
-        </span>
-        Continue with Google
+        <FcGoogle aria-hidden="true" className="size-5" />
+        {isSubmitting ? "Connecting to Google..." : "Continue with Google"}
       </button>
 
       <p

@@ -3,7 +3,7 @@ import Image from "next/image";
 import AuthForm from "@/components/auth-form";
 
 export const metadata: Metadata = {
-  title: "Log In | BookNook",
+  title: "BookNook | Login",
   description: "Log in to borrow books and manage your BookNook shelf.",
 };
 
