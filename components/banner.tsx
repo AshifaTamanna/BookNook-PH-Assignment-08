@@ -19,7 +19,7 @@ const slides = [
       "Discover curated fiction, science, and history shared by readers in your community. Pick up your next read for 14 days with zero late fees.",
     image: "/assets/banner.png",
     alt: "A reader enjoying a book in a warm community library nook",
-    layout: "split",
+    secondaryAction: { href: "/books/new", label: "Share a Book" },
   },
   {
     badge: "Effortless Returns",
@@ -28,7 +28,6 @@ const slides = [
       "See your active due dates in My Borrows and return titles with one click so the next reader can enjoy them.",
     image: "/assets/banner2.png",
     alt: "A laptop displaying a list of borrowed books beside a stack of books",
-    layout: "overlay",
   },
   {
     badge: "Find Your Nook",
@@ -37,7 +36,6 @@ const slides = [
       "Settle into a cozy corner, discover a new favorite, and share the joy of reading with your community.",
     image: "/assets/banner3.png",
     alt: "An open book, coffee, and a stack of books in a sunny reading nook",
-    layout: "overlay",
   },
 ] as const;
 
@@ -69,37 +67,20 @@ export default function Banner() {
               className="basis-full pl-0"
               aria-label={`${index + 1} of ${slides.length}: ${slide.title}`}
             >
-              {slide.layout === "split" ? (
-                <div className="grid md:grid-cols-2">
-                  <div className="flex min-h-[260px] flex-col justify-center px-6 py-8 sm:px-8 md:min-h-[330px]">
-                    <SlideCopy slide={slide} headingLevel={index === 0 ? "h1" : "h2"} />
-                  </div>
-                  <div className="relative min-h-[230px] md:min-h-[330px]">
-                    <Image
-                      src={slide.image}
-                      alt={slide.alt}
-                      fill
-                      priority={index === 0}
-                      sizes="(max-width: 767px) 100vw, 50vw"
-                      className="object-cover"
-                    />
-                  </div>
+              <div className="relative flex min-h-[330px] items-center px-6 py-9 sm:px-10 md:min-h-[390px] md:px-12">
+                <Image
+                  src={slide.image}
+                  alt={slide.alt}
+                  fill
+                  priority={index === 0}
+                  sizes="100vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#faf8f3] via-[#faf8f3]/95 to-transparent md:via-[#faf8f3]/90" />
+                <div className="relative z-10 max-w-[560px]">
+                  <SlideCopy slide={slide} headingLevel={index === 0 ? "h1" : "h2"} />
                 </div>
-              ) : (
-                <div className="relative flex min-h-[330px] items-center px-6 py-9 sm:px-10 md:min-h-[390px] md:px-12">
-                  <Image
-                    src={slide.image}
-                    alt={slide.alt}
-                    fill
-                    sizes="100vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#faf8f3] via-[#faf8f3]/95 to-transparent md:via-[#faf8f3]/90" />
-                  <div className="relative z-10 max-w-[560px]">
-                    <SlideCopy slide={slide} headingLevel="h2" />
-                  </div>
-                </div>
-              )}
+              </div>
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -173,12 +154,12 @@ function SlideCopy({
           Browse Books
           <ArrowRight className="size-3" />
         </Link>
-        {slide.layout === "split" && (
+        {"secondaryAction" in slide && (
           <Link
-            href="/books/new"
+            href={slide.secondaryAction.href}
             className="inline-flex h-8 items-center rounded-md border border-[#d5d9d4] bg-white px-3.5 text-[10px] font-medium text-[#29302d] transition-colors hover:bg-[#f6f7f4]"
           >
-            Share a Book
+            {slide.secondaryAction.label}
           </Link>
         )}
       </div>

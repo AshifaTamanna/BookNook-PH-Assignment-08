@@ -1,18 +1,6 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  FlaskConical,
-  Landmark,
-  UsersRound,
-} from "lucide-react";
 
-const categories = [
-  { name: "Fiction", icon: BookOpen },
-  { name: "Science", icon: FlaskConical },
-  { name: "History", icon: Landmark },
-  { name: "Kids", icon: UsersRound },
-];
+const categories = ["Fiction", "Science", "History", "Kids"];
 
 export default function TopCategories() {
   return (
@@ -25,7 +13,7 @@ export default function TopCategories() {
           id="top-categories-heading"
           className="flex items-center gap-4 text-2xl font-bold tracking-tight text-[#101917] sm:text-3xl"
         >
-          <span aria-hidden="true" className="h-9 w-2 rounded-full bg-[#168443]" />
+          <span aria-hidden="true" className="h-9 w-2 rounded-full bg-[#064b3c]" />
           Top Categories
         </h2>
         <p className="mt-2 text-sm text-[#414944] sm:text-base">
@@ -34,20 +22,17 @@ export default function TopCategories() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-        {categories.map(({ name, icon: Icon }) => (
+        {categories.map((category) => (
           <Link
-            key={name}
-            href={`/books?category=${name.toLowerCase()}`}
-            className="group flex min-h-[88px] items-center gap-4 rounded-xl border border-[#e1dfd8] bg-white px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#c5dfc2] hover:shadow-md sm:px-5"
+            key={category}
+            href={`/books?category=${category.toLowerCase()}`}
+            className="group flex min-h-[88px] flex-col justify-center rounded-xl border border-[#d9d8d1] bg-white px-5 py-4 shadow-sm transition-colors hover:border-[#064b3c]"
           >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#e8f3e3] text-[#168443]">
-              <Icon aria-hidden="true" className="size-8" strokeWidth={2.2} />
+            <span className="text-base font-bold text-[#101917] sm:text-lg">
+              {category}
             </span>
-            <span className="min-w-0 flex-1 text-base font-bold text-[#101917] sm:text-lg">
-              {name}
-            </span>
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#edf6e9] text-[#168443] transition-colors group-hover:bg-[#dff0da]">
-              <ArrowRight className="size-5" />
+            <span className="mt-1 text-xs font-medium text-[#064b3c]">
+              Explore category
             </span>
           </Link>
         ))}
