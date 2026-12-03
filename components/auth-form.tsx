@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
+  BookOpen,
   Eye,
   EyeOff,
   Image as ImageIcon,
@@ -29,26 +30,25 @@ export default function AuthForm({ mode }: AuthFormProps) {
   }
 
   return (
-    <section
-      className={`w-full rounded-lg border border-[#d9d8d1] bg-white shadow-sm ${
-        isRegister
-          ? "max-w-[440px] border-0 p-5 shadow-none sm:px-8 sm:py-7"
-          : "max-w-[360px] p-5 sm:p-6"
-      }`}
-    >
-      <header className={isRegister ? "mb-4 text-center" : "mb-5"}>
-        <h1
-          className={`font-bold tracking-tight text-[#101917] ${
-            isRegister ? "text-3xl" : "text-2xl"
-          }`}
-        >
-          {isRegister ? "Join BookNook" : "Welcome back"}
+    <section className="w-full max-w-[440px] p-5 sm:px-8 sm:py-7">
+      <header className={`text-center ${isRegister ? "mb-4" : "mb-5"}`}>
+        <BookOpen
+          aria-hidden="true"
+          className="mx-auto mb-2 size-10 text-[#064b3c]"
+          strokeWidth={1.7}
+        />
+        <h1 className="text-3xl font-bold tracking-tight text-[#101917]">
+          {isRegister ? (
+            <>
+              <span className="text-[#064b3c]">Join</span> BookNook
+            </>
+          ) : (
+            <>
+              <span className="text-[#064b3c]">Welcome</span> back
+            </>
+          )}
         </h1>
-        <p
-          className={`mt-1 text-[#59615d] ${
-            isRegister ? "text-xs" : "text-[11px]"
-          }`}
-        >
+        <p className="mt-1 text-xs text-[#59615d]">
           {isRegister
             ? "Create a reader account to share and borrow books."
             : "Log in to borrow books and manage your shelf."}
@@ -89,7 +89,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           <label
             htmlFor="auth-email"
             className={`mb-1 block font-semibold text-[#27312e] ${
-              isRegister ? "text-xs" : "text-[10px]"
+              isRegister ? "text-xs" : "text-sm"
             }`}
           >
             Email {isRegister && <span className="text-red-600">*</span>}
@@ -97,9 +97,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           <div className="relative">
             <Mail
               aria-hidden="true"
-              className={`absolute top-1/2 -translate-y-1/2 text-[#59615d] ${
-                isRegister ? "left-3 size-4" : "left-2.5 size-3.5"
-              }`}
+              className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#59615d]"
             />
             <input
               id="auth-email"
@@ -111,9 +109,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               placeholder={
                 isRegister ? "Enter your email address" : "you@example.com"
               }
-              className={`${fieldHeight} w-full rounded-md border border-[#d9d8d1] bg-white ${
-                isRegister ? "pl-10 pr-3" : "pl-9 pr-2.5"
-              } text-xs text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20`}
+              className={`${fieldHeight} w-full rounded-md border border-[#d9d8d1] bg-white pl-10 pr-3 text-xs text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20`}
             />
           </div>
         </div>
@@ -148,7 +144,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
             <label
               htmlFor="auth-password"
               className={`block font-semibold text-[#27312e] ${
-                isRegister ? "text-xs" : "text-[10px]"
+                isRegister ? "text-xs" : "text-sm"
               }`}
             >
               Password {isRegister && <span className="text-red-600">*</span>}
@@ -159,38 +155,27 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 onClick={() =>
                   setMessage("Password recovery is not available yet.")
                 }
-                className="text-[9px] font-medium text-[#064b3c] hover:underline"
+                className="text-xs font-medium text-[#064b3c] hover:underline"
               >
                 Forgot Password?
               </button>
             )}
           </div>
           <div className="relative">
-            {isRegister && (
-              <LockKeyhole
-                aria-hidden="true"
-                className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#59615d]"
-              />
-            )}
+            <LockKeyhole
+              aria-hidden="true"
+              className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#59615d]"
+            />
             <input
               id="auth-password"
               name="password"
               type={showPassword ? "text" : "password"}
               autoComplete={isRegister ? "new-password" : "current-password"}
               required
-              minLength={isRegister ? 6 : 8}
-              pattern={isRegister ? "(?=.*[a-z])(?=.*[A-Z]).{6,}" : undefined}
-              title={
-                isRegister
-                  ? "Use at least one uppercase letter, one lowercase letter, and 6 characters."
-                  : undefined
-              }
               placeholder={
                 isRegister ? "Create a strong password" : "Enter your password"
               }
-              className={`${fieldHeight} w-full rounded-md border border-[#d9d8d1] bg-white ${
-                isRegister ? "pl-10 pr-10" : "px-2.5"
-              } text-xs text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20`}
+              className={`${fieldHeight} w-full rounded-md border border-[#d9d8d1] bg-white pl-10 pr-10 text-xs text-[#27312e] outline-none placeholder:text-[#8b918e] focus:border-[#064b3c] focus:ring-1 focus:ring-[#064b3c]/20`}
             />
             <button
               type="button"
@@ -205,37 +190,12 @@ export default function AuthForm({ mode }: AuthFormProps) {
               )}
             </button>
           </div>
-          {isRegister && (
-            <ul className="mt-2 space-y-1 text-[11px] text-[#39423e]">
-              <li className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="size-2 shrink-0 rounded-full border border-[#77807b]"
-                />
-                At least one uppercase letter (A-Z)
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="size-2 shrink-0 rounded-full border border-[#77807b]"
-                />
-                At least one lowercase letter (a-z)
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="size-2 shrink-0 rounded-full border border-[#77807b]"
-                />
-                Minimum 6 characters
-              </li>
-            </ul>
-          )}
         </div>
 
         <button
           type="submit"
-          className={`flex w-full items-center justify-center rounded-md bg-[#064b3c] text-[11px] font-semibold text-white transition-colors hover:bg-[#043b30] ${
-            isRegister ? "h-9 text-xs" : "h-10"
+          className={`flex w-full items-center justify-center rounded-md bg-[#064b3c] text-xs font-semibold text-white transition-colors hover:bg-[#043b30] ${
+            isRegister ? "h-9" : "h-10"
           }`}
         >
           {isRegister ? "Register" : "Log In"}
@@ -262,8 +222,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
         onClick={() =>
           setMessage("Google sign-in is not configured yet.")
         }
-        className={`flex w-full items-center justify-center gap-2 rounded-md border border-[#d9d8d1] bg-white text-[11px] font-medium text-[#27312e] transition-colors hover:bg-[#f5f4f0] ${
-          isRegister ? "h-9 text-xs" : "h-10"
+        className={`flex w-full items-center justify-center gap-2 rounded-md border border-[#d9d8d1] bg-white text-xs font-medium text-[#27312e] transition-colors hover:bg-[#f5f4f0] ${
+          isRegister ? "h-9" : "h-10"
         }`}
       >
         <span aria-hidden="true" className="text-sm font-semibold">
@@ -273,9 +233,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       </button>
 
       <p
-        className={`text-center text-[10px] text-[#59615d] ${
-          isRegister ? "mt-2" : "mt-4"
-        }`}
+        className="mt-4 text-center text-xs text-[#59615d]"
       >
         {isRegister ? "Already have an account?" : "New to BookNook?"}{" "}
         <Link
