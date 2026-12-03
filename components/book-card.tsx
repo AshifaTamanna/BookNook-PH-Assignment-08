@@ -5,9 +5,14 @@ import type { Book } from "@/lib/books";
 type BookCardProps = {
   book: Book;
   imageClassName: string;
+  roomy?: boolean;
 };
 
-export default function BookCard({ book, imageClassName }: BookCardProps) {
+export default function BookCard({
+  book,
+  imageClassName,
+  roomy = false,
+}: BookCardProps) {
   return (
     <article className="overflow-hidden rounded-md border border-[#d9d8d1] bg-white">
       <div className={`relative ${imageClassName} bg-[#f5f3ed]`}>
@@ -20,7 +25,7 @@ export default function BookCard({ book, imageClassName }: BookCardProps) {
         />
       </div>
 
-      <div className="px-3 pb-3 pt-2.5">
+      <div className={`px-3 pb-3 ${roomy ? "pt-4" : "pt-2.5"}`}>
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-full bg-[#ffe0d6] px-2 py-0.5 text-[9px] font-medium text-[#5b2b1f]">
             {book.category}
@@ -29,7 +34,11 @@ export default function BookCard({ book, imageClassName }: BookCardProps) {
             {book.copies} {book.copies === 1 ? "copy" : "copies"}
           </span>
         </div>
-        <h2 className="mt-1.5 truncate text-xs font-semibold text-[#101917]">
+        <h2
+          className={`${
+            roomy ? "mt-2.5" : "mt-1.5"
+          } truncate text-xs font-semibold text-[#101917]`}
+        >
           {book.title}
         </h2>
         <p className="mt-1 text-[10px] text-[#59615d]">by {book.author}</p>

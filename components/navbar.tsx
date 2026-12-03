@@ -38,7 +38,7 @@ export default function Navbar() {
           />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-5 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 sm:flex">
           {links.map(({ label, href }) => {
             const active = pathname === href;
 

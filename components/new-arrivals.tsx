@@ -35,7 +35,8 @@ export default function NewArrivals() {
           <BookCard
             key={book.title}
             book={book}
-            imageClassName="h-64 sm:h-72"
+            imageClassName="h-72 sm:h-80"
+            roomy
           />
         ))}
       </div>

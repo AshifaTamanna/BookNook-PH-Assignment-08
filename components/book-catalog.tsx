@@ -50,7 +50,12 @@ export default function BookCatalog() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {filteredBooks.map((book) => (
-          <BookCard key={book.title} book={book} imageClassName="h-44" />
+          <BookCard
+            key={book.title}
+            book={book}
+            imageClassName="h-72 sm:h-80"
+            roomy
+          />
         ))}
       </div>
     </section>
