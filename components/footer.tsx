@@ -23,18 +23,18 @@ export default function Footer() {
           <h2 className="text-sm font-semibold text-[#101917]">Contact</h2>
           <div className="mt-2 space-y-1 text-sm leading-6 text-[#59615d]">
             <a
-              href="mailto:hello@booknook.org"
+              href="mailto:bn@booknook.org"
               className="block transition-colors hover:text-[#064b3c]"
             >
-              hello@booknook.org
+              bn@booknook.org
             </a>
             <a
-              href="tel:+15035550194"
+              href="tel:+8801312205353"
               className="block transition-colors hover:text-[#064b3c]"
             >
-              +1 (503) 555-0194
+              +8801312205353
             </a>
-            <p>Portland, Oregon</p>
+            <p>Dhaka, Bangladesh</p>
           </div>
         </div>
 

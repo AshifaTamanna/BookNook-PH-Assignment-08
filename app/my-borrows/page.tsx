@@ -90,7 +90,7 @@ export default function MyBorrowsPage() {
                       height={38}
                       className="h-[34px] w-7 shrink-0 rounded-sm border border-[#d9d8d1] object-contain"
                     />
-                    <span className="text-[10px] font-semibold text-[#101917]">
+                    <span className="text-xs font-semibold text-[#101917]">
                       {book.title}
                     </span>
                   </div>
