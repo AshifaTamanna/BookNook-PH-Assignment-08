@@ -1,47 +1,54 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  FlaskConical,
+  Landmark,
+  UsersRound,
+} from "lucide-react";
 
 const categories = [
-  { name: "Fiction", count: 42 },
-  { name: "Science", count: 28 },
-  { name: "History", count: 19 },
-  { name: "Kids", count: 24 },
+  { name: "Fiction", icon: BookOpen },
+  { name: "Science", icon: FlaskConical },
+  { name: "History", icon: Landmark },
+  { name: "Kids", icon: UsersRound },
 ];
 
 export default function TopCategories() {
   return (
     <section
       aria-labelledby="top-categories-heading"
-      className="mx-auto mt-8 w-full max-w-[1440px] pb-2"
+      className="mx-auto mt-8 w-full max-w-[1440px] pb-2 sm:mt-10"
     >
-      <div className="mb-4">
+      <div className="mb-6">
         <h2
           id="top-categories-heading"
-          className="text-xl font-bold tracking-tight text-[#101917] sm:text-2xl"
+          className="flex items-center gap-4 text-2xl font-bold tracking-tight text-[#101917] sm:text-3xl"
         >
+          <span aria-hidden="true" className="h-9 w-2 rounded-full bg-[#168443]" />
           Top Categories
         </h2>
-        <p className="mt-0.5 text-xs text-[#59615d]">
-          Jump straight into the shelves our readers visit most.
+        <p className="mt-2 text-sm text-[#414944] sm:text-base">
+          Jump into your favorite genres and discover great reads.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        {categories.map((category) => (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+        {categories.map(({ name, icon: Icon }) => (
           <Link
-            key={category.name}
-            href={`/books?category=${category.name.toLowerCase()}`}
-            className="group flex h-[72px] items-center justify-between gap-3 rounded-md border border-[#d9d8d1] bg-white px-4 py-3 transition-colors hover:border-[#9baea6] hover:bg-[#fdfcf9]"
+            key={name}
+            href={`/books?category=${name.toLowerCase()}`}
+            className="group flex min-h-[88px] items-center gap-4 rounded-xl border border-[#e1dfd8] bg-white px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#c5dfc2] hover:shadow-md sm:px-5"
           >
-            <span className="flex flex-col">
-              <span className="text-xs font-semibold leading-tight text-[#101917]">
-                {category.name}
-              </span>
-              <span className="text-[10px] leading-tight text-[#59615d]">
-                {category.count} titles
-              </span>
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#e8f3e3] text-[#168443]">
+              <Icon aria-hidden="true" className="size-8" strokeWidth={2.2} />
             </span>
-            <ArrowRight className="size-3.5 shrink-0 text-[#064b3c] transition-transform group-hover:translate-x-0.5" />
+            <span className="min-w-0 flex-1 text-base font-bold text-[#101917] sm:text-lg">
+              {name}
+            </span>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#edf6e9] text-[#168443] transition-colors group-hover:bg-[#dff0da]">
+              <ArrowRight className="size-5" />
+            </span>
           </Link>
         ))}
       </div>
