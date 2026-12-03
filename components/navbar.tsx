@@ -23,14 +23,23 @@ const links = [
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, signOut } = useAuth();
+  const { user, isPending, signOut } = useAuth();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [authError, setAuthError] = useState("");
   const visibleLinks = user ? links : links.slice(0, 2);
 
-  function handleSignOut() {
-    signOut();
-    setProfileMenuOpen(false);
-    router.push("/");
+  async function handleSignOut() {
+    setAuthError("");
+
+    try {
+      await signOut();
+      setProfileMenuOpen(false);
+      router.push("/");
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "Could not log out.",
+      );
+    }
   }
 
   return (
@@ -80,7 +89,12 @@ export default function Navbar() {
           >
             <Moon className="size-3.5" />
           </button>
-          {user ? (
+          {isPending ? (
+            <span
+              aria-label="Checking your session"
+              className="h-8 w-[132px] animate-pulse rounded-md bg-[#f1efe9]"
+            />
+          ) : user ? (
             <div className="relative">
               <button
                 type="button"
@@ -108,6 +122,14 @@ export default function Navbar() {
                       {user.email}
                     </p>
                   </div>
+                  {authError && (
+                    <p
+                      role="alert"
+                      className="px-4 py-2 text-xs text-red-700"
+                    >
+                      {authError}
+                    </p>
+                  )}
                   <Link
                     href="/profile"
                     role="menuitem"

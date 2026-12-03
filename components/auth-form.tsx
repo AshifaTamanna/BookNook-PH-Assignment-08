@@ -12,7 +12,7 @@ import {
   Mail,
   UserRound,
 } from "lucide-react";
-import { useAuth } from "@/components/auth-provider";
+import { authClient } from "@/lib/auth-client";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -21,28 +21,68 @@ type AuthFormProps = {
 export default function AuthForm({ mode }: AuthFormProps) {
   const isRegister = mode === "register";
   const router = useRouter();
-  const { signIn } = useAuth();
   const fieldHeight = isRegister ? "h-9" : "h-10";
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const email = formData.get("email");
-    const name = isRegister ? formData.get("name") : "Maya Lin";
+    const name = formData.get("name");
+    const password = formData.get("password");
+    const photoUrl = formData.get("photoUrl");
+    const trimmedName = typeof name === "string" ? name.trim() : "";
 
     if (
       typeof email !== "string" ||
-      typeof name !== "string" ||
+      typeof password !== "string" ||
       email.trim() === "" ||
-      name.trim() === ""
+      password === "" ||
+      (isRegister && trimmedName === "")
     ) {
-      throw new Error("A valid name and email are required to sign in.");
+      setMessage("Enter a valid email and password.");
+      return;
     }
 
-    signIn({ name: name.trim(), email: email.trim() });
-    router.push("/");
+    setMessage("");
+    setIsSubmitting(true);
+
+    try {
+      const result = isRegister
+        ? await authClient.signUp.email({
+            name: trimmedName,
+            email: email.trim(),
+            password,
+            image:
+              typeof photoUrl === "string" && photoUrl.trim()
+                ? photoUrl.trim()
+                : undefined,
+          })
+        : await authClient.signIn.email({
+            email: email.trim(),
+            password,
+          });
+
+      if (result.error) {
+        setMessage(
+          result.error.message ?? "Authentication failed. Please try again.",
+        );
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Authentication failed. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -120,7 +160,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
               name="email"
               type="email"
               autoComplete="email"
-              defaultValue={isRegister ? undefined : "maya.lin@booknook.org"}
               required
               placeholder={
                 isRegister ? "Enter your email address" : "you@example.com"
@@ -187,6 +226,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               name="password"
               type={showPassword ? "text" : "password"}
               autoComplete={isRegister ? "new-password" : "current-password"}
+              minLength={isRegister ? 8 : undefined}
               required
               placeholder={
                 isRegister ? "Create a strong password" : "Enter your password"
@@ -210,11 +250,18 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
         <button
           type="submit"
+          disabled={isSubmitting}
           className={`flex w-full items-center justify-center rounded-md bg-[#064b3c] text-xs font-semibold text-white transition-colors hover:bg-[#043b30] ${
             isRegister ? "h-9" : "h-10"
           }`}
         >
-          {isRegister ? "Register" : "Log In"}
+          {isSubmitting
+            ? isRegister
+              ? "Creating account..."
+              : "Logging in..."
+            : isRegister
+              ? "Register"
+              : "Log In"}
         </button>
       </form>
 
