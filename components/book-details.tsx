@@ -22,12 +22,18 @@ import {
 } from "@/lib/books";
 import { notify } from "@/lib/notifications";
 
-type BorrowStatus = "checking" | "available" | "borrowed" | "error";
+type BorrowStatus =
+  | "checking"
+  | "available"
+  | "borrowed"
+  | "unavailable"
+  | "error";
 
 export default function BookDetails({ bookId }: { bookId: string }) {
   const { user } = useAuth();
   const userEmail = user?.email ?? null;
   const [book, setBook] = useState<Book | null>(null);
+  const availableCopies = book?.availableCopies;
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [isBorrowOpen, setIsBorrowOpen] = useState(false);
@@ -82,7 +88,11 @@ export default function BookDetails({ bookId }: { bookId: string }) {
         setBorrowStatusResult({
           bookId,
           userEmail,
-          status: alreadyBorrowed ? "borrowed" : "available",
+          status: alreadyBorrowed
+            ? "borrowed"
+            : availableCopies === 0
+              ? "unavailable"
+              : "available",
         });
       })
       .catch((error: unknown) => {
@@ -98,7 +108,7 @@ export default function BookDetails({ bookId }: { bookId: string }) {
     return () => {
       active = false;
     };
-  }, [bookId, userEmail]);
+  }, [availableCopies, bookId, userEmail]);
 
   async function handleBorrow(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,6 +117,14 @@ export default function BookDetails({ bookId }: { bookId: string }) {
     setIsBorrowing(true);
     try {
       await createBorrow(book._id);
+      setBook((current) =>
+        current
+          ? {
+              ...current,
+              availableCopies: Math.max(0, current.availableCopies - 1),
+            }
+          : current,
+      );
       setBorrowStatusResult({
         bookId,
         userEmail,
@@ -123,6 +141,18 @@ export default function BookDetails({ bookId }: { bookId: string }) {
           bookId,
           userEmail,
           status: "borrowed",
+        });
+      } else if (
+        error instanceof Error &&
+        error.message === "This book is not available."
+      ) {
+        setBook((current) =>
+          current ? { ...current, availableCopies: 0 } : current,
+        );
+        setBorrowStatusResult({
+          bookId,
+          userEmail,
+          status: "unavailable",
         });
       }
       notify(
@@ -195,6 +225,13 @@ export default function BookDetails({ bookId }: { bookId: string }) {
               <p className="mt-3 text-xs text-[#59615d]">
                 Added {new Date(book.addedAt).toLocaleDateString()}
               </p>
+              <p className="mt-3 text-sm font-semibold text-[#27312e]">
+                {book.availableCopies > 0
+                  ? `${book.availableCopies} ${
+                      book.availableCopies === 1 ? "copy" : "copies"
+                    } available`
+                  : "Not Available"}
+              </p>
             </div>
 
             {isOwner ? (
@@ -225,11 +262,18 @@ export default function BookDetails({ bookId }: { bookId: string }) {
                       ? "Checking Borrow Status..."
                       : borrowStatus === "error"
                         ? "Borrow Unavailable"
-                        : "Borrow This Book"}
+                        : borrowStatus === "unavailable"
+                          ? "Not Available"
+                          : "Borrow This Book"}
                 </button>
                 {borrowStatus === "borrowed" && (
                   <p className="mt-2 text-sm text-[#59615d]">
                     You already have this book borrowed.
+                  </p>
+                )}
+                {borrowStatus === "unavailable" && (
+                  <p className="mt-2 text-sm text-red-700">
+                    No copies are available right now.
                   </p>
                 )}
                 {borrowStatus === "error" && (

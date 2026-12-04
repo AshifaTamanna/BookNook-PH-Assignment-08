@@ -78,13 +78,16 @@ export default function AddBookForm() {
     const author = formData.get("author");
     const category = formData.get("category");
     const description = formData.get("description");
+    const availableCopies = Number(formData.get("availableCopies"));
 
     if (
       typeof title !== "string" ||
       typeof author !== "string" ||
       typeof category !== "string" ||
       typeof description !== "string" ||
-      !isBookCategory(category)
+      !isBookCategory(category) ||
+      !Number.isSafeInteger(availableCopies) ||
+      availableCopies < 1
     ) {
       notify("Complete all book details correctly.", "error");
       return;
@@ -98,6 +101,7 @@ export default function AddBookForm() {
         author: author.trim(),
         category,
         description: description.trim(),
+        availableCopies,
         imageData,
         imageType: coverFile.type,
       });
@@ -171,6 +175,24 @@ export default function AddBookForm() {
               </option>
             ))}
           </select>
+        </div>
+        <div>
+          <label
+            htmlFor="book-copies"
+            className="mb-1 block text-xs font-medium"
+          >
+            Number of Copies
+          </label>
+          <input
+            id="book-copies"
+            name="availableCopies"
+            type="number"
+            min="1"
+            step="1"
+            defaultValue="1"
+            required
+            className="h-10 w-full rounded-md border border-[#d9d8d1] bg-white px-2.5 text-xs outline-none focus:border-[#064b3c]"
+          />
         </div>
         <div className="sm:col-span-2">
           <label

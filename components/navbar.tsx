@@ -12,6 +12,15 @@ import {
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { requestAddBookFormReset } from "@/lib/add-book-form-events";
 
 const links = [
@@ -27,6 +36,8 @@ export default function Navbar() {
   const router = useRouter();
   const { user, isPending, signOut } = useAuth();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const [authError, setAuthError] = useState("");
   const visibleLinks = user ? links : links.slice(0, 2);
 
@@ -47,15 +58,19 @@ export default function Navbar() {
 
   async function handleSignOut() {
     setAuthError("");
+    setIsSigningOut(true);
 
     try {
       await signOut();
       setProfileMenuOpen(false);
+      setLogoutDialogOpen(false);
       router.push("/");
     } catch (error) {
       setAuthError(
         error instanceof Error ? error.message : "Could not log out.",
       );
+    } finally {
+      setIsSigningOut(false);
     }
   }
 
@@ -175,7 +190,11 @@ export default function Navbar() {
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={handleSignOut}
+                    onClick={() => {
+                      setAuthError("");
+                      setProfileMenuOpen(false);
+                      setLogoutDialogOpen(true);
+                    }}
                     className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-[#c62828] transition-colors hover:bg-[#fdf3f2]"
                   >
                     <LogOut className="size-4" />
@@ -204,6 +223,40 @@ export default function Navbar() {
           )}
         </div>
       </div>
+
+      <AlertDialog
+        open={logoutDialogOpen}
+        onOpenChange={(open) => {
+          if (!isSigningOut) setLogoutDialogOpen(open);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Log out of BookNook?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to log out? You can sign back in anytime.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {authError && (
+            <p role="alert" className="text-sm text-red-700">
+              {authError}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSigningOut}>
+              Stay logged in
+            </AlertDialogCancel>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="inline-flex h-9 items-center justify-center rounded-md bg-[#064b3c] px-4 text-sm font-medium text-white transition-colors hover:bg-[#043b30] disabled:pointer-events-none disabled:opacity-50"
+            >
+              {isSigningOut ? "Logging out..." : "Log out"}
+            </button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </header>
   );
 }

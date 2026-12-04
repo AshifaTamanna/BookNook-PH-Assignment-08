@@ -1,3 +1,5 @@
+import { getTokenFromClient } from "./get-token-from-client";
+
 export const bookCategories = [
   "Fiction",
   "Science",
@@ -19,6 +21,7 @@ export type Book = {
   category: BookCategory;
   image: string;
   description: string;
+  availableCopies: number;
   addedBy: {
     name: string;
     email: string;
@@ -41,6 +44,8 @@ export type BookInput = {
   author: string;
   category: BookCategory;
   description: string;
+  availableCopies?: number;
+  additionalCopies?: number;
   imageData?: string;
   imageType?: string;
 };
@@ -49,10 +54,21 @@ const apiBaseUrl = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
 ).replace(/\/$/, "");
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  init: RequestInit = {},
+  authenticated = false,
+): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
+  }
+  if (authenticated) {
+    const token = await getTokenFromClient();
+    if (!token) {
+      throw new Error("Please sign in first.");
+    }
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(`${apiBaseUrl}${path}`, {
@@ -83,55 +99,55 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export function getBooks(mine = false) {
-  return request<Book[]>(`/books${mine ? "?mine=true" : ""}`);
+  return request<Book[]>(`/books${mine ? "?mine=true" : ""}`, {}, mine);
 }
 
 export function getBook(id: string) {
-  return request<Book>(`/books/${encodeURIComponent(id)}`);
+  return request<Book>(`/books/${encodeURIComponent(id)}`, {}, true);
 }
 
 export function createBook(book: BookInput) {
   return request<Book>("/books", {
     method: "POST",
     body: JSON.stringify(book),
-  });
+  }, true);
 }
 
 export function updateBook(id: string, book: BookInput) {
   return request<Book>(`/books/${encodeURIComponent(id)}`, {
     method: "PATCH",
     body: JSON.stringify(book),
-  });
+  }, true);
 }
 
 export function deleteBook(id: string) {
   return request<{ message: string }>(`/books/${encodeURIComponent(id)}`, {
     method: "DELETE",
-  });
+  }, true);
 }
 
 export function getBorrows() {
-  return request<Borrow[]>("/borrows");
+  return request<Borrow[]>("/borrows", {}, true);
 }
 
 export function createBorrow(bookId: string) {
   return request<Borrow>("/borrows", {
     method: "POST",
     body: JSON.stringify({ bookId }),
-  });
+  }, true);
 }
 
 export function returnBorrow(id: string) {
   return request<{ message: string }>(`/borrows/${encodeURIComponent(id)}`, {
     method: "DELETE",
-  });
+  }, true);
 }
 
 export function uploadProfileImage(imageData: string, imageType: string) {
   return request<{ image: string }>("/profile/image", {
     method: "POST",
     body: JSON.stringify({ imageData, imageType }),
-  });
+  }, true);
 }
 
 export function encodeImageFile(file: File) {

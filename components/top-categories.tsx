@@ -25,7 +25,7 @@ export default function TopCategories() {
         {categories.map((category) => (
           <Link
             key={category}
-            href={`/books?category=${category.toLowerCase()}#category-${category.toLowerCase()}`}
+            href={`/books?category=${category.toLowerCase()}`}
             className="group flex min-h-[88px] flex-col justify-center rounded-xl border border-[#d9d8d1] bg-white px-5 py-4 shadow-sm transition-colors hover:border-[#064b3c]"
           >
             <span className="text-base font-bold text-[#101917] sm:text-lg">

@@ -128,7 +128,7 @@ export default function MyBooksContent() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-md border border-[#d9d8d1] bg-white">
-          <table className="w-full min-w-[720px] border-collapse text-left">
+          <table className="w-full min-w-[800px] border-collapse text-left">
             <thead className="bg-[#f7f5f0]">
               <tr className="h-10 border-b border-[#e7e4dc]">
                 <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
@@ -139,6 +139,9 @@ export default function MyBooksContent() {
                 </th>
                 <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
                   Category
+                </th>
+                <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
+                  Available Copies
                 </th>
                 <th scope="col" className="px-4 text-right text-xs font-medium text-[#59615d]">
                   Actions
@@ -167,6 +170,9 @@ export default function MyBooksContent() {
                   </td>
                   <td className="px-4 text-sm text-[#39423e]">{book.author}</td>
                   <td className="px-4 text-sm text-[#39423e]">{book.category}</td>
+                  <td className="px-4 text-sm text-[#39423e]">
+                    {book.availableCopies}
+                  </td>
                   <td className="px-4">
                     <div className="flex items-center justify-end gap-2">
                       <button
@@ -258,13 +264,16 @@ function EditBookDialog({
     const category = formData.get("category");
     const description = formData.get("description");
     const cover = formData.get("cover");
+    const additionalCopies = Number(formData.get("additionalCopies"));
 
     if (
       typeof title !== "string" ||
       typeof author !== "string" ||
       typeof category !== "string" ||
       typeof description !== "string" ||
-      !isBookCategory(category)
+      !isBookCategory(category) ||
+      !Number.isSafeInteger(additionalCopies) ||
+      additionalCopies < 0
     ) {
       notify("Complete all book details correctly.", "error");
       return;
@@ -287,6 +296,7 @@ function EditBookDialog({
         author: author.trim(),
         category,
         description: description.trim(),
+        additionalCopies,
         ...(cover instanceof File && cover.size > 0
           ? {
               imageData: await encodeImageFile(cover),
@@ -357,6 +367,22 @@ function EditBookDialog({
               rows={4}
               className="mt-1 w-full rounded-md border border-[#d9d8d1] px-3 py-2"
             />
+          </label>
+          <label className="block text-xs font-medium">
+            Add Available Copies
+            <input
+              name="additionalCopies"
+              type="number"
+              min="0"
+              step="1"
+              defaultValue="0"
+              required
+              className="mt-1 h-10 w-full rounded-md border border-[#d9d8d1] px-3"
+            />
+            <span className="mt-1 block text-xs font-normal text-[#59615d]">
+              Current available copies: {book.availableCopies}. Enter how many
+              new copies to add.
+            </span>
           </label>
           <label className="block text-xs font-medium">
             Replace Image (optional)

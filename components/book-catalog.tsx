@@ -47,6 +47,20 @@ export default function BookCatalog({
     };
   }, []);
 
+  useEffect(() => {
+    if (initialCategory === "All" || isLoading) {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      document
+        .getElementById(`category-${initialCategory.toLowerCase()}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [initialCategory, isLoading]);
+
   const filteredBooks =
     activeCategory === "All"
       ? books
@@ -54,39 +68,40 @@ export default function BookCatalog({
 
   return (
     <section className="mx-auto w-full max-w-[1440px]">
-      <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#101917]">
-            All Books
-          </h1>
-          <p className="mt-1 text-xs text-[#59615d]">
-            Browse every book shared by the BookNook community.
-          </p>
-        </div>
-
-        <nav aria-label="Filter books by category" className="flex flex-wrap gap-1.5">
-          {categories.map((category) => {
-            const active = activeCategory === category;
-
-            return (
-              <button
-                key={category}
-                id={`category-${category.toLowerCase()}`}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setActiveCategory(category)}
-                className={`scroll-mt-24 rounded-full border px-3 py-1 text-[10px] font-medium transition-colors ${
-                  active
-                    ? "border-[#064b3c] bg-[#064b3c] text-white"
-                    : "border-[#d9d8d1] bg-white text-[#39423e] hover:border-[#9baea6]"
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
-        </nav>
+      <div className="mb-5">
+        <h1 className="text-2xl font-bold tracking-tight text-[#101917]">
+          All Books
+        </h1>
+        <p className="mt-1 text-xs text-[#59615d]">
+          Browse every book shared by the BookNook community.
+        </p>
       </div>
+
+      <nav
+        aria-label="Filter books by category"
+        className="mb-5 flex flex-wrap gap-1.5"
+      >
+        {categories.map((category) => {
+          const active = activeCategory === category;
+
+          return (
+            <button
+              key={category}
+              id={`category-${category.toLowerCase()}`}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setActiveCategory(category)}
+              className={`scroll-mt-24 rounded-full border px-3 py-1 text-[10px] font-medium transition-colors ${
+                active
+                  ? "border-[#064b3c] bg-[#064b3c] text-white"
+                  : "border-[#d9d8d1] bg-white text-[#39423e] hover:border-[#9baea6]"
+              }`}
+            >
+              {category}
+            </button>
+          );
+        })}
+      </nav>
 
       {isLoading ? (
         <LoadingState label="Loading books..." />

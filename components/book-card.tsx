@@ -45,6 +45,15 @@ export default function BookCard({
           {book.title}
         </h2>
         <p className="mt-1 text-[10px] text-[#59615d]">by {book.author}</p>
+        <p
+          className={`mt-1 text-[10px] ${
+            book.availableCopies > 0 ? "text-[#59615d]" : "font-semibold text-red-700"
+          }`}
+        >
+          {book.availableCopies > 0
+            ? `${book.availableCopies} ${book.availableCopies === 1 ? "copy" : "copies"} available`
+            : "Not Available"}
+        </p>
         <div className="mt-2.5 border-t border-[#e7e4dc] pt-2">
           <Link
             href={user ? `/books/${book._id}` : "/login"}
