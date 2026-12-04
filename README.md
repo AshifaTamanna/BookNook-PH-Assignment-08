@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📚 BookNook – A Small Online Library
 
-## Getting Started
+**Live Website:** https://booknook-frontend-nine.vercel.app/
 
-First, run the development server:
+## 📖 About BookNook
+
+BookNook is an online library management platform where users can explore books, borrow books, and manage their borrowing activities. It provides a simple and user-friendly experience for book lovers.
+
+## ✨ Key Features
+
+- **Browse Books:** Explore the available book collection.
+- **User Authentication:** Register and log in using email and password.
+- **Google Login:** Sign in using a Google account.
+- **Add Books:** Add new books to the library.
+- **Borrow Books:** Borrow books from the available collection.
+- **Return Books:** Return borrowed books.
+- **My Books:** Manage books added by the logged-in user.
+- **My Borrows:** View and manage borrowed books.
+- **Responsive Design:** Access the website from desktop, tablet, and mobile devices.
+
+## 🛠️ Technologies Used
+
+**Client Side:**
+- Next.js
+- React.js
+- JavaScript
+- Tailwind CSS
+
+**Server Side:**
+- Node.js
+- Express.js
+- MongoDB
+
+**Authentication & Deployment:**
+- Better Auth
+- MongoDB Adapter
+- JWT
+- Vercel
+
+## 🔗 GitHub Repositories
+
+- **Client-Side Repository:** https://github.com/AshifaTamanna/BookNook-PH-Assignment-08.git
+- **Server-Side Repository:** https://github.com/AshifaTamanna/BookNook-Backend.git
+
+## 🚀 Run the Project Locally
+
+### Client Side
 
 ```bash
+git clone https://github.com/AshifaTamanna/BookNook-PH-Assignment-08.git
+cd BookNook-PH-Assignment-08
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Server Side
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+git clone https://github.com/AshifaTamanna/BookNook-Backend.git
+cd BookNook-Backend
+npm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Configure the required environment variables before starting the backend server.
 
-## Learn More
+## 🎯 Project Purpose
 
-To learn more about Next.js, take a look at the following resources:
+The main purpose of BookNook is to make book discovery and library management easier through a simple online platform.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 👩‍💻 Developer
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Most. Ashifa Tamanna**
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

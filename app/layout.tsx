@@ -15,9 +15,25 @@ const googleSans = Google_Sans({
 
 
 export const metadata: Metadata = {
-  title: "BookNook | Neighborhood Book Exchange",
+  title: "BookNook",
   description:
     "Discover, share, and borrow books from readers in your community.",
+  icons: {
+    icon: "/favicon.svg",
+  },
+  openGraph: {
+    title: "BookNook",
+    description:
+      "Discover, share, and borrow books from readers in your community.",
+    siteName: "BookNook",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "BookNook",
+    description:
+      "Discover, share, and borrow books from readers in your community.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
