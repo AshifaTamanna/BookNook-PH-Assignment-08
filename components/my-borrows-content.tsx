@@ -64,7 +64,7 @@ export default function MyBorrowsContent() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-[1440px]">
+    <section className="mx-auto w-full max-w-360">
       {!isLoading && !loadError && borrows.length === 0 ? (
         <div className="flex min-h-[62vh] flex-col items-center justify-center px-4 text-center">
           <span className="rounded-full bg-[#ffe0d6] px-3 py-1.5 text-xs font-semibold text-[#5b2b1f]">
@@ -106,80 +106,135 @@ export default function MyBorrowsContent() {
               {loadError}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-[#d9d8d1] bg-white">
-              <table className="w-full min-w-[640px] border-collapse text-left">
-                <thead className="bg-[#f7f5f0]">
-                  <tr className="h-10 border-b border-[#e7e4dc]">
-                    <th
-                      scope="col"
-                      className="px-4 text-xs font-medium text-[#59615d]"
+            <>
+              <div className="space-y-3 lg:hidden">
+                {borrows.map((borrow) => (
+                  <article
+                    key={borrow._id}
+                    className="rounded-lg border border-[#d9d8d1] bg-white p-3"
+                  >
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Image
+                        src={borrow.bookImage}
+                        alt={`Cover of ${borrow.bookTitle}`}
+                        width={48}
+                        height={68}
+                        className="h-[68px] w-12 shrink-0 rounded-sm border border-[#d9d8d1] object-contain"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h2 className="break-words text-sm font-semibold text-[#101917]">
+                          {borrow.bookTitle}
+                        </h2>
+                        <dl className="mt-3 grid grid-cols-2 gap-3">
+                          <div>
+                            <dt className="text-[10px] font-medium text-[#59615d]">
+                              Borrowed
+                            </dt>
+                            <dd className="mt-0.5 text-xs text-[#39423e]">
+                              {formatDate(borrow.borrowedAt)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[10px] font-medium text-[#59615d]">
+                              Return by
+                            </dt>
+                            <dd className="mt-0.5 text-xs text-[#39423e]">
+                              {formatDate(borrow.returnDate)}
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleReturn(borrow)}
+                      disabled={returningId === borrow._id}
+                      className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#064b3c] text-xs font-semibold text-white hover:bg-[#043b30] disabled:opacity-60"
                     >
-                      Book
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-4 text-xs font-medium text-[#59615d]"
-                    >
-                      Borrow Date
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-4 text-xs font-medium text-[#59615d]"
-                    >
-                      Return Date
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-4 text-right text-xs font-medium text-[#59615d]"
-                    >
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {borrows.map((borrow) => (
-                    <tr
-                      key={borrow._id}
-                      className="border-b border-[#e7e4dc] last:border-b-0"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <Image
-                            src={borrow.bookImage}
-                            alt={`Cover of ${borrow.bookTitle}`}
-                            width={40}
-                            height={56}
-                            className="h-14 w-10 rounded-sm border border-[#d9d8d1] object-contain"
-                          />
-                          <span className="text-sm font-semibold text-[#101917]">
-                            {borrow.bookTitle}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-4 text-sm text-[#39423e]">
-                        {formatDate(borrow.borrowedAt)}
-                      </td>
-                      <td className="px-4 text-sm text-[#39423e]">
-                        {formatDate(borrow.returnDate)}
-                      </td>
-                      <td className="px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleReturn(borrow)}
-                          disabled={returningId === borrow._id}
-                          className="inline-flex h-8 items-center justify-center gap-2 rounded-md bg-[#064b3c] px-3 text-xs font-semibold text-white hover:bg-[#043b30] disabled:opacity-60"
-                        >
-                          {returningId === borrow._id && <Spinner />}
-                          {returningId === borrow._id
-                            ? "Returning..."
-                            : "Return Book"}
-                        </button>
-                      </td>
+                      {returningId === borrow._id && <Spinner />}
+                      {returningId === borrow._id
+                        ? "Returning..."
+                        : "Return Book"}
+                    </button>
+                  </article>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto rounded-md border border-[#d9d8d1] bg-white lg:block">
+                <table className="w-full min-w-160 border-collapse text-left">
+                  <thead className="bg-[#f7f5f0]">
+                    <tr className="h-10 border-b border-[#e7e4dc]">
+                      <th
+                        scope="col"
+                        className="px-4 text-xs font-medium text-[#59615d]"
+                      >
+                        Book
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-4 text-xs font-medium text-[#59615d]"
+                      >
+                        Borrow Date
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-4 text-xs font-medium text-[#59615d]"
+                      >
+                        Return Date
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-4 text-right text-xs font-medium text-[#59615d]"
+                      >
+                        Action
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {borrows.map((borrow) => (
+                      <tr
+                        key={borrow._id}
+                        className="border-b border-[#e7e4dc] last:border-b-0"
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <Image
+                              src={borrow.bookImage}
+                              alt={`Cover of ${borrow.bookTitle}`}
+                              width={40}
+                              height={56}
+                              className="h-14 w-10 rounded-sm border border-[#d9d8d1] object-contain"
+                            />
+                            <span className="text-sm font-semibold text-[#101917]">
+                              {borrow.bookTitle}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 text-sm text-[#39423e]">
+                          {formatDate(borrow.borrowedAt)}
+                        </td>
+                        <td className="px-4 text-sm text-[#39423e]">
+                          {formatDate(borrow.returnDate)}
+                        </td>
+                        <td className="px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleReturn(borrow)}
+                            disabled={returningId === borrow._id}
+                            className="inline-flex h-8 items-center justify-center gap-2 rounded-md bg-[#064b3c] px-3 text-xs font-semibold text-white hover:bg-[#043b30] disabled:opacity-60"
+                          >
+                            {returningId === borrow._id && <Spinner />}
+                            {returningId === borrow._id
+                              ? "Returning..."
+                              : "Return Book"}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </>
       )}

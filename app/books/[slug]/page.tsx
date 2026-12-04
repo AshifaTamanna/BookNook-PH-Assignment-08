@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import BookDetails from "@/components/book-details";
 import RequireAuth from "@/components/require-auth";
+import { getApiBaseUrl } from "@/lib/api-base-url";
 import { getTokenFromServer } from "@/lib/get-token-from-server";
 
 export const metadata: Metadata = {
@@ -26,11 +27,8 @@ export default async function BookDetailsPage({
     ? await getTokenFromServer()
     : undefined;
   if (token) {
-    const apiBaseUrl = (
-      process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
-    ).replace(/\/$/, "");
     const response = await fetch(
-      `${apiBaseUrl}/books/${encodeURIComponent(slug)}`,
+      `${getApiBaseUrl()}/books/${encodeURIComponent(slug)}`,
       {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",

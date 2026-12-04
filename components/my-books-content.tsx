@@ -87,8 +87,8 @@ export default function MyBooksContent() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-[1440px]">
-      <div className="mb-5 flex items-center justify-between gap-4">
+    <section className="mx-auto w-full max-w-360">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-[#101917]">
             My Books
@@ -127,75 +127,129 @@ export default function MyBooksContent() {
           </Link>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-[#d9d8d1] bg-white">
-          <table className="w-full min-w-[800px] border-collapse text-left">
-            <thead className="bg-[#f7f5f0]">
-              <tr className="h-10 border-b border-[#e7e4dc]">
-                <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
-                  Book
-                </th>
-                <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
-                  Author
-                </th>
-                <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
-                  Category
-                </th>
-                <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
-                  Available Copies
-                </th>
-                <th scope="col" className="px-4 text-right text-xs font-medium text-[#59615d]">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {books.map((book) => (
-                <tr
-                  key={book._id}
-                  className="border-b border-[#e7e4dc] last:border-b-0"
-                >
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <Image
-                        src={book.image}
-                        alt={`Cover of ${book.title}`}
-                        width={40}
-                        height={56}
-                        className="h-14 w-10 rounded-sm border border-[#d9d8d1] object-contain"
-                      />
-                      <span className="text-sm font-semibold text-[#101917]">
-                        {book.title}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 text-sm text-[#39423e]">{book.author}</td>
-                  <td className="px-4 text-sm text-[#39423e]">{book.category}</td>
-                  <td className="px-4 text-sm text-[#39423e]">
-                    {book.availableCopies}
-                  </td>
-                  <td className="px-4">
-                    <div className="flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditingBook(book)}
-                        className="h-8 rounded border border-[#d9d8d1] px-3 text-xs font-medium hover:bg-[#f5f4f0]"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingBook(book)}
-                        className="h-8 rounded bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
+        <>
+          <div className="space-y-3 lg:hidden">
+            {books.map((book) => (
+              <article
+                key={book._id}
+                className="rounded-lg border border-[#d9d8d1] bg-white p-3"
+              >
+                <div className="flex min-w-0 items-start gap-3">
+                  <Image
+                    src={book.image}
+                    alt={`Cover of ${book.title}`}
+                    width={48}
+                    height={68}
+                    className="h-[68px] w-12 shrink-0 rounded-sm border border-[#d9d8d1] object-contain"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="break-words text-sm font-semibold text-[#101917]">
+                      {book.title}
+                    </h2>
+                    <p className="mt-1 break-words text-xs text-[#59615d]">
+                      {book.author}
+                    </p>
+                    <span className="mt-2 inline-flex rounded-full bg-[#f1f5f2] px-2 py-1 text-[10px] font-medium text-[#064b3c]">
+                      {book.category}
+                    </span>
+                  </div>
+                  <div className="shrink-0 rounded-md bg-[#f7f5f0] px-2 py-1.5 text-center">
+                    <p className="text-[10px] text-[#59615d]">Available</p>
+                    <p className="mt-0.5 text-sm font-semibold text-[#101917]">
+                      {book.availableCopies}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingBook(book)}
+                    className="h-10 rounded-md border border-[#d9d8d1] text-xs font-medium text-[#27312e] hover:bg-[#f5f4f0]"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingBook(book)}
+                    className="h-10 rounded-md bg-red-700 text-xs font-semibold text-white hover:bg-red-800"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-md border border-[#d9d8d1] bg-white lg:block">
+            <table className="w-full min-w-200 border-collapse text-left">
+              <thead className="bg-[#f7f5f0]">
+                <tr className="h-10 border-b border-[#e7e4dc]">
+                  <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
+                    Book
+                  </th>
+                  <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
+                    Author
+                  </th>
+                  <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
+                    Category
+                  </th>
+                  <th scope="col" className="px-4 text-xs font-medium text-[#59615d]">
+                    Available Copies
+                  </th>
+                  <th scope="col" className="px-4 text-right text-xs font-medium text-[#59615d]">
+                    Actions
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {books.map((book) => (
+                  <tr
+                    key={book._id}
+                    className="border-b border-[#e7e4dc] last:border-b-0"
+                  >
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <Image
+                          src={book.image}
+                          alt={`Cover of ${book.title}`}
+                          width={40}
+                          height={56}
+                          className="h-14 w-10 rounded-sm border border-[#d9d8d1] object-contain"
+                        />
+                        <span className="text-sm font-semibold text-[#101917]">
+                          {book.title}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-4 text-sm text-[#39423e]">{book.author}</td>
+                    <td className="px-4 text-sm text-[#39423e]">{book.category}</td>
+                    <td className="px-4 text-sm text-[#39423e]">
+                      {book.availableCopies}
+                    </td>
+                    <td className="px-4">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingBook(book)}
+                          className="h-8 rounded border border-[#d9d8d1] px-3 text-xs font-medium hover:bg-[#f5f4f0]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingBook(book)}
+                          className="h-8 rounded bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {editingBook && (

@@ -7,9 +7,11 @@ import { useEffect, useState } from "react";
 import {
   ChevronDown,
   LogOut,
+  Menu,
   Moon,
   Sun,
   UserRound,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import {
@@ -36,6 +38,7 @@ export default function Navbar() {
   const router = useRouter();
   const { user, isPending, signOut } = useAuth();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -56,9 +59,15 @@ export default function Navbar() {
     );
   }
 
+  function handleNavigationClick(href: string) {
+    setMobileMenuOpen(false);
+    if (href === "/add-book") requestAddBookFormReset();
+  }
+
   async function handleSignOut() {
     setAuthError("");
     setIsSigningOut(true);
+    setMobileMenuOpen(false);
 
     try {
       await signOut();
@@ -76,7 +85,7 @@ export default function Navbar() {
 
   return (
     <header className="z-10 border-b border-[#e7e4dc] bg-white">
-      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between px-3 sm:px-5">
+      <div className="mx-auto flex h-14 w-full max-w-360 items-center justify-between px-3 sm:px-5">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2 text-sm font-bold tracking-tight text-[#111c1a]"
@@ -88,7 +97,7 @@ export default function Navbar() {
             width={2172}
             height={724}
             priority
-            className="h-10 w-[116px] object-contain dark:brightness-0 dark:invert"
+            className="h-10 w-29 object-contain dark:brightness-0 dark:invert"
           />
         </Link>
 
@@ -100,9 +109,7 @@ export default function Navbar() {
               <Link
                 key={label}
                 href={href}
-                onClick={() => {
-                  if (href === "/add-book") requestAddBookFormReset();
-                }}
+                onClick={() => handleNavigationClick(href)}
                 aria-current={active ? "page" : undefined}
                 className={`border-b pb-1 text-[11px] font-medium transition-colors ${
                   active
@@ -130,7 +137,7 @@ export default function Navbar() {
           {isPending ? (
             <span
               aria-label="Checking your session"
-              className="h-8 w-[132px] animate-pulse rounded-md bg-[#f1efe9]"
+              className="h-8 w-33 animate-pulse rounded-md bg-[#f1efe9]"
             />
           ) : user ? (
             <div className="relative">
@@ -208,21 +215,85 @@ export default function Navbar() {
               <Link
                 href="/login"
                 aria-current={pathname === "/login" ? "page" : undefined}
-                className="inline-flex h-8 items-center rounded-md border border-[#d9d8d1] bg-white px-3 text-[10px] font-medium text-[#27312e] transition-colors hover:bg-[#f5f4f0]"
+                className="hidden h-8 items-center rounded-md border border-[#d9d8d1] bg-white px-3 text-[10px] font-medium text-[#27312e] transition-colors hover:bg-[#f5f4f0] sm:inline-flex"
               >
                 Login
               </Link>
               <Link
                 href="/register"
                 aria-current={pathname === "/register" ? "page" : undefined}
-                className="inline-flex h-8 items-center rounded-md bg-[#064b3c] px-3 text-[10px] font-semibold text-white transition-colors hover:bg-[#043b30]"
+                className="hidden h-8 items-center rounded-md bg-[#064b3c] px-3 text-[10px] font-semibold text-white transition-colors hover:bg-[#043b30] sm:inline-flex"
               >
                 Register
               </Link>
             </>
           )}
+          <button
+            type="button"
+            aria-label={
+              mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="flex size-8 items-center justify-center rounded-md border border-[#d9d8d1] text-[#27312e] transition-colors hover:bg-[#f5f4f0] sm:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X className="size-4" />
+            ) : (
+              <Menu className="size-4" />
+            )}
+          </button>
         </div>
       </div>
+
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        className={`${mobileMenuOpen ? "block" : "hidden"} border-t border-[#e7e4dc] bg-white px-3 py-3 sm:hidden`}
+      >
+        <div className="mx-auto flex w-full max-w-360 flex-col gap-1">
+          {visibleLinks.map(({ label, href }) => {
+            const active = pathname === href;
+
+            return (
+              <Link
+                key={label}
+                href={href}
+                onClick={() => handleNavigationClick(href)}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-10 items-center rounded-md px-3 text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-[#f1f5f2] text-[#064b3c]"
+                    : "text-[#29302d] hover:bg-[#f5f4f0] hover:text-[#064b3c]"
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
+          {!user && !isPending && (
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#e7e4dc] pt-3">
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-current={pathname === "/login" ? "page" : undefined}
+                className="flex h-10 items-center justify-center rounded-md border border-[#d9d8d1] text-sm font-medium text-[#27312e]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-current={pathname === "/register" ? "page" : undefined}
+                className="flex h-10 items-center justify-center rounded-md bg-[#064b3c] text-sm font-semibold text-white"
+              >
+                Register
+              </Link>
+            </div>
+          )}
+        </div>
+      </nav>
 
       <AlertDialog
         open={logoutDialogOpen}

@@ -1,4 +1,5 @@
 import { getTokenFromClient } from "./get-token-from-client";
+import { getApiBaseUrl } from "./api-base-url";
 
 export const bookCategories = [
   "Fiction",
@@ -50,10 +51,6 @@ export type BookInput = {
   imageType?: string;
 };
 
-const apiBaseUrl = (
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
-).replace(/\/$/, "");
-
 async function request<T>(
   path: string,
   init: RequestInit = {},
@@ -71,7 +68,7 @@ async function request<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
     headers,
     credentials: "include",
